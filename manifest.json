@@ -1,6 +1,6 @@
 {
   "name": "Codex-providers",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "kind": "provider-gateway",
   "summary": "反代插件全链路（自包含单仓库）：网关 8327 + 账号面板 + 模型选择面板 + 用量面板 + 建号/签到/积分 + 分流代理 + 独立上游宿主 + 自带依赖快照",
   "provides": [
@@ -58,6 +58,7 @@
     "1082 (分流代理，可选)"
   ],
   "changelog": [
+    "v1.0.11（2026-11-27）① 启动器新增运行时预检：找不到 Python / Node.js，或版本低于 Python 3.9 / Node 22 时，直接在控制台打中文人话并退出，不再静默失败；② 启动日志开头记录包目录，便于远程排错；③ 打包剔除运行时数据（code/jethub-models.json 等由网关运行时生成的 json）。",
     "v1.0.10：补上 code/codex_catalog_builtin.json（745 KB）。网关按 __file__ 同级读它来生成 model_catalog.json，缺了就一直刷「读内置模型目录失败: FileNotFoundError(2)」，新机器上模型面板会是空的",
     "v1.0.10：修 LEDGER_PATH 不看 DSH_HOME 的 bug（原来写死 os.path.expanduser(\"~\")/.dsh/jet-hub/token-ledger.json，设了 DSH_HOME 也读不到账本）",
     "v1.0.10：全新机器没有 token-ledger.json 时 /jethub/daily 返回 {\"ok\":true,\"days\":[],\"empty\":true} 而不是报错（不补 0 假数据）",
@@ -78,5 +79,5 @@
     "v1.0.2：currentUiThread() 改为优先取可见的侧栏选中节点（原来 querySelector 命中隐藏旧栏，选到的会话 id 是错的）；select() 同时带 thread 与 tid 两种字段名 + cache:no-store；清理 5 个钉死在 qoder/qmodel_latest 的会话槽",
     "v1.0.1：账号面板厂商白名单与网关对齐，补回 loomy / trae；模型选择面板移除 jet-hub-auto（自动路由占位，不是真厂商）；建号/重登/登录轮询三个接口从 8412 改回 8327"
   ],
-  "packedAt": "2026-11-27T20:45:00"
+  "packedAt": "2026-11-27T21:40:00"
 }

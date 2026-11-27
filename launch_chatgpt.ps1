@@ -57,6 +57,7 @@ function Get-Node {
 }
 
 Write-Log "=== 启动请求 ==="
+Write-Log "包目录 $here"
 
 if (-not (Test-Path $codeDir)) {
     Write-Log "错误：找不到 $codeDir —— 请把整个包解压后运行，不要只拷 .cmd 和 .ps1"
@@ -71,6 +72,45 @@ foreach ($need in @('jethub_proxy.py', 'standalone_hub.mjs', 'jethub_daemon.js',
         exit 1
     }
 }
+
+# ---------- 0. 运行时预检（新机器上最常见的两个卡点，先讲清楚再动手） ----------
+# 不预检的话，用户只会看到 Start-Process 静默失败、控制台什么都不说。
+$pyCheck = Get-Python
+if (-not $pyCheck -or -not (Test-Path $pyCheck)) {
+    $msg = "没有找到 Python。请先装 Python 3.9 或更高版本（安装时勾选 Add Python to PATH），装完重新双击 启动ChatGPT.cmd。"
+    Write-Log "错误：$msg"
+    Write-Host $msg
+    exit 1
+}
+$pyVer = & $pyCheck -c "import sys;print('%d.%d'%sys.version_info[:2])" 2>$null
+$pyMajor = 0
+$pyMinor = 0
+if ($pyVer -match '^(\d+)\.(\d+)$') { $pyMajor = [int]$Matches[1]; $pyMinor = [int]$Matches[2] }
+if ($pyMajor -lt 3 -or ($pyMajor -eq 3 -and $pyMinor -lt 9)) {
+    $msg = "Python 版本太低（检测到 $pyVer，需要 3.9 以上）。升级后重试。"
+    Write-Log "错误：$msg"
+    Write-Host $msg
+    exit 1
+}
+Write-Log "Python $pyVer -> $pyCheck"
+
+$ndCheck = Get-Node
+if (-not $ndCheck -or -not (Test-Path $ndCheck)) {
+    $msg = "没有找到 Node.js。请先装 Node.js 22 或更高版本（官网 LTS 安装包即可），装完重新双击 启动ChatGPT.cmd。"
+    Write-Log "错误：$msg"
+    Write-Host $msg
+    exit 1
+}
+$ndVer = (& $ndCheck -v 2>$null)
+$ndMajor = 0
+if ($ndVer -match '^v(\d+)\.') { $ndMajor = [int]$Matches[1] }
+if ($ndMajor -lt 22) {
+    $msg = "Node.js 版本太低（检测到 $ndVer，需要 v22 以上）。升级后重试。"
+    Write-Log "错误：$msg"
+    Write-Host $msg
+    exit 1
+}
+Write-Log "Node $ndVer -> $ndCheck"
 
 # ---------- 0a. 结束旧的面板守护进程 ----------
 # 守护进程有单实例锁（_daemon.pid），旧实例活着时新实例会直接 exit。
