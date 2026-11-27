@@ -1,0 +1,241 @@
+  // ---------- 样式 ----------
+  const CSS = `
+/* ===== 同化层：全部取用 app 自己的设计 token，未命中则回落 ===== */
+.jh-acc-head{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px 10px;flex:none}
+.jh-acc-sum{font-size:11px;color:var(--color-text-tertiary, rgba(252,252,252,.498))}
+.jh-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 11px;
+  border-bottom:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156))}
+.jh-chip{font:inherit;font-size:11px;padding:4px 9px;border-radius:var(--radius-token-row, 9999px);
+  border:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));
+  background:var(--app-color-background-elevated-secondary, rgba(252,252,252,.032));
+  color:var(--color-text-secondary-solid, rgba(252,252,252,.71));cursor:pointer}
+.jh-chip:hover{background:var(--color-background-primary-soft-hover, rgba(252,252,252,.078))}
+.jh-chip i{font-style:normal;color:var(--color-text-tertiary, rgba(252,252,252,.498));margin-left:3px}
+.jh-chip.jh-chip-on{
+  background:color-mix(in srgb, var(--app-color-icon-accent, rgb(100,164,224)) 22%, transparent);
+  border-color:color-mix(in srgb, var(--app-color-icon-accent, rgb(100,164,224)) 55%, transparent);
+  color:var(--color-text-primary, #fcfcfc)}
+.jh-acc-list{flex:1 1 auto;min-height:0;overflow:auto;padding:9px 10px 10px}
+.jh-acc-card{display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border-radius:var(--radius-md, 10px);
+  border:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));
+  background:var(--app-color-background-elevated-secondary, rgba(252,252,252,.032));margin-bottom:6px}
+.jh-acc-card:hover{background:var(--color-background-primary-soft-hover, rgba(252,252,252,.078))}
+.jh-acc-idx{width:16px;text-align:center;font-size:11px;color:var(--color-text-tertiary, rgba(252,252,252,.498))}
+.jh-acc-main{flex:1;min-width:0}
+.jh-acc-name{font-size:12.5px;color:var(--color-text-primary, #fcfcfc);display:flex;align-items:center;gap:6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jh-acc-name em{font-style:normal;font-size:10px;
+  color:var(--app-color-icon-accent, rgb(100,164,224));
+  border:1px solid color-mix(in srgb, var(--app-color-icon-accent, rgb(100,164,224)) 40%, transparent);
+  border-radius:var(--radius-sm, 6px);padding:0 4px}
+.jh-acc-meta{font-size:10.5px;color:var(--color-text-tertiary, rgba(252,252,252,.498));margin-top:2px}
+.jh-acc-tag{font-size:10px;padding:2px 7px;border-radius:var(--radius-sm, 6px);
+  color:var(--color-text-tertiary, rgba(252,252,252,.498));
+  border:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));white-space:nowrap}
+.jh-acc-tag.jh-ok{color:var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff));
+  border-color:color-mix(in srgb, var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff)) 40%, transparent);
+  background:color-mix(in srgb, var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff)) 10%, transparent)}
+.jh-dot{width:6px;height:6px;border-radius:50%;
+  background:var(--color-text-tertiary, rgba(252,252,252,.498));display:inline-block;flex:none}
+.jh-dot.jh-on{background:var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff));
+  box-shadow:0 0 6px color-mix(in srgb, var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff)) 60%, transparent)}
+.jh-acc-claim{flex:none;border:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));
+  background:var(--app-color-background-elevated-secondary, rgba(252,252,252,.032));
+  color:var(--color-text-secondary-solid, rgba(252,252,252,.71));
+  border-radius:var(--radius-sm, 6px);padding:3px 10px;font-size:12px;cursor:pointer;
+  font-family:inherit;line-height:18px;transition:background .15s,border-color .15s,color .15s}
+.jh-acc-claim:hover{background:var(--color-background-primary-soft-hover, rgba(252,252,252,.078));
+  color:var(--color-text-primary, #fcfcfc)}
+.jh-acc-claim[disabled]{opacity:.55;cursor:default}
+.jh-acc-claim.jh-done{color:var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff));
+  border-color:color-mix(in srgb, var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff)) 45%, transparent)}
+.jh-acc-claim.jh-warn{color:var(--color-text-caution, #ffd240);
+  border-color:color-mix(in srgb, var(--color-text-caution, #ffd240) 45%, transparent)}
+.jh-acc-foot{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none;
+  padding:9px 16px;border-top:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));
+  font-size:10.5px;color:var(--color-text-tertiary, rgba(252,252,252,.498))}
+.jh-acc-add{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;padding:0;border-radius:7.5px;font-size:17px;line-height:1;font-weight:400;
+  border:1px solid color-mix(in srgb, var(--app-color-icon-accent) 45%, transparent);
+  background:color-mix(in srgb, var(--app-color-icon-accent) 16%, transparent);
+  color:var(--app-color-icon-accent, rgb(100,164,224));cursor:pointer}
+.jh-acc-add:hover{background:color-mix(in srgb, var(--app-color-icon-accent) 28%, transparent)}
+.jh-acc-add[disabled]{opacity:.35;cursor:default}
+  .jh-reopen{color:var(--app-color-icon-accent,rgb(100,164,224));text-decoration:none;cursor:pointer;margin-left:2px}
+  .jh-reopen:hover{text-decoration:underline}
+.jh-acc-last{flex:1 1 auto;min-width:0;margin-right:auto;color:var(--color-text-tertiary, rgba(252,252,252,.498));overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.jh-acc-loading{padding:22px 16px;font-size:12px;color:var(--color-text-tertiary, rgba(252,252,252,.498))}
+.jh-empty{padding:18px;text-align:center;font-size:12px;color:var(--color-text-tertiary, rgba(252,252,252,.498))}
+#jethub-acc .jh-acc-refresh{flex:none;width:22px;height:22px;margin-left:2px;border:0;
+  border-radius:var(--radius-sm, 6px);
+  background:var(--app-color-background-elevated-secondary, rgba(252,252,252,.032));
+  color:var(--color-text-tertiary, rgba(252,252,252,.498));font-size:13px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;padding:0;}
+#jethub-acc .jh-acc-refresh:hover{background:var(--color-background-primary-soft-hover, rgba(252,252,252,.078));
+  color:var(--color-text-primary, #fcfcfc);}
+#jethub-acc .jh-acc-credit{flex:none;display:flex;align-items:baseline;gap:3px;margin-right:8px;
+  font-variant-numeric:tabular-nums;}
+#jethub-acc .jh-acc-credit b{font-size:12.5px;font-weight:600;
+  color:var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff));letter-spacing:.2px;}
+#jethub-acc .jh-acc-credit i{font-style:normal;font-size:10.5px;
+  color:var(--color-text-tertiary, rgba(252,252,252,.498));}
+#jethub-acc .jh-acc-credit-err,#jethub-acc .jh-acc-credit-err b{
+  color:var(--color-text-danger-soft, #ff6764);font-size:11.5px;}
+#jethub-acc .jh-acc-credit-wait{color:var(--color-text-tertiary, rgba(252,252,252,.498));font-size:11.5px;}
+/* 凭据失效时的「重登」—— 与其显示一个说不清原因的「无」，不如给一个可点的动作。
+   形状刻意做成小药丸，与只读的数字/「网络」「受限」区分开：能点的是它，不能点的不是。 */
+#jethub-acc .jh-acc-relogin{flex:none;padding:1px 7px;border-radius:7px;font-size:11px;
+  font-family:inherit;cursor:pointer;
+  color:var(--color-text-primary, #fcfcfc);
+  background:color-mix(in srgb, var(--color-text-danger-soft, #ff6764) 22%, transparent);
+  border:1px solid color-mix(in srgb, var(--color-text-danger-soft, #ff6764) 46%, transparent);}
+#jethub-acc .jh-acc-relogin:hover{
+  background:color-mix(in srgb, var(--color-text-danger-soft, #ff6764) 34%, transparent);}
+#jethub-acc{position:fixed;z-index:2147483000;width:400px;
+  /* ★ 液态玻璃（用户 2026-11-13 m12720「高斯模糊太重了，使劲降，到液态玻璃的效果」）。
+     和「毛玻璃 / frosted」的区别就在这四个数值上：
+       ① blur 极低（6px，原来是 24px）—— 玻璃是「透过」，不是「磨砂」，背景轮廓要认得出来；
+       ② saturate 拉高（180%）—— 透过来的背景颜色更浓，这是液态玻璃最像玻璃的一点；
+       ③ brightness 微提（1.06）—— 让底下的暗背景不发死，玻璃才有「折射」感；
+       ④ 底色不透明度反而要降（68%→88%）—— 不然低模糊 + 高不透 = 一块灰板，白降了。
+     再加一道顶部内高光（inset 0 1px 0）和一道更亮的沿口（0 0 0 .5px），
+     模拟玻璃边缘的折射亮线 —— 这两条是「液态玻璃」和「半透明面板」的分界。 */
+  background:linear-gradient(360deg,
+    color-mix(in srgb, var(--color-surface-elevated-secondary, rgb(38,38,38)) 68%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface-elevated-secondary, rgb(38,38,38)) 88%, transparent) 100%);
+  border:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));
+  border-radius:var(--popover-radius, 15px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.10),
+    inset 0 -1px 0 rgba(255,255,255,.03),
+    var(--shadow-dropdown-overlay, 0 0 0 .5px rgba(252,252,252,.084), 0px 8px 16px -4px #0000001f);
+  overflow:hidden;display:flex;flex-direction:column;max-height:calc((100vh - 40px) * .75);
+  font-family:var(--default-font-family, inherit);color:var(--color-text-primary, #fcfcfc);
+  transform-origin:0% 0%; will-change:opacity, transform;
+  -webkit-backdrop-filter:blur(6px) saturate(180%) brightness(1.06);
+  backdrop-filter:blur(6px) saturate(180%) brightness(1.06)}
+/* 进出场必须用 keyframes，不能把起始位移写进基础规则 —— 否则移除进场类时
+   会先「瞬移」回基础规则的位移，再开始退场动画（用户 2026-11-13 m09906 报的现象） */
+#jethub-acc.jh-acc-in{
+  animation:jhAccInOp .14s cubic-bezier(.3,0,.2,1) both,
+            jhAccInTf .19s cubic-bezier(.22,1.22,.36,1) both}
+#jethub-acc.jh-acc-out{
+  animation:jhAccOutOp .12s cubic-bezier(.4,0,1,1) both,
+            jhAccOutTf .14s cubic-bezier(.4,0,.6,1) both}
+@keyframes jhAccInOp{from{opacity:0}to{opacity:1}}
+@keyframes jhAccInTf{from{transform:translate(-8px,-8px) scale(.97)}to{transform:none}}
+@keyframes jhAccOutOp{from{opacity:1}to{opacity:0}}
+@keyframes jhAccOutTf{from{transform:none}to{transform:translate(-8px,-8px) scale(.97)}}
+
+#${PANEL_ID}{
+  position:fixed; left:60px; top:74px; width:392px; z-index:2147483000;
+  /* 照 Codex 原版 Popover 的写法（asar: d933bd111bc3.css 的 .Popover-x1v5UD[data-translucent]）：
+     底色用「半透明纵向渐变」而不是纯色，底部更透、顶部更实，毛玻璃才有纵深。
+     原版深色是 linear-gradient(360deg,#56586940 0%,#5658697d 100%)，这里换成主题色做同样的事。
+     ★ 液态玻璃，配方同 #jethub-acc（用户 2026-11-13 m12720「高斯模糊太重了，使劲降，到液态玻璃的效果」）。
+       本面板压在聊天正文上，正文是大号亮白字，所以亮度提得比账号面板更狠一点（1.10），
+       底色压到 66%→86% —— 透过来的正文轮廓必须认得出来，否则就不是玻璃而是灰板。 */
+  background:linear-gradient(360deg,
+    color-mix(in srgb, var(--color-surface-elevated-secondary, rgb(38,38,38)) 66%, transparent) 0%,
+    color-mix(in srgb, var(--color-surface-elevated-secondary, rgb(38,38,38)) 86%, transparent) 100%);
+  color:var(--color-text-primary, #fcfcfc);
+  border:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));
+  border-radius:var(--popover-radius, 15px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -1px 0 rgba(255,255,255,.03),
+    var(--shadow-dropdown-overlay, 0 0 0 .5px rgba(252,252,252,.084), 0px 8px 16px -4px #0000001f);
+  font-family:var(--default-font-family, inherit); font-size:13px; overflow:hidden;
+  display:none;
+  /* 动效照抄原版浮层（asar: 2f9c006a8330.css 的 .menu-YJNVKo + @keyframes menu-in）：
+     ★ 模糊是**恒定值**，绝不参与过渡 —— 原版 keyframes 里只有 opacity 和 scale。
+     改模糊值会让浏览器每帧重算整块背景，动画越强越卡；
+     靠 opacity 淡入把「恒定的玻璃」逐步显出来，观感反而更强更顺。 */
+  opacity:0; transform:scale(.8); transform-origin:50% 100%;
+  will-change:transform, opacity;
+  -webkit-backdrop-filter:blur(6px) saturate(190%) brightness(1.10);
+  backdrop-filter:blur(6px) saturate(190%) brightness(1.10);
+  transition:opacity .18s cubic-bezier(.22,1.22,.36,1),
+             transform .18s cubic-bezier(.22,1.22,.36,1);
+}
+#${PANEL_ID}.jh-open{display:block;opacity:1;transform:scale(1);}
+/* 关面板时先留在屏幕上淡出，再 display:none */
+#${PANEL_ID}.jh-closing{display:block;opacity:0;transform:scale(.8);
+  transition:opacity .14s cubic-bezier(.4,0,.8,1), transform .14s cubic-bezier(.4,0,.8,1);}
+.jh-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px}
+.jh-title{font-weight:600;font-size:13.5px;letter-spacing:.2px;color:var(--color-text-primary, #fcfcfc)}
+.jh-x{background:none;border:0;color:var(--color-text-tertiary, rgba(252,252,252,.498));
+  cursor:pointer;font-size:17px;line-height:1;padding:2px 4px;border-radius:var(--radius-sm, 6px)}
+.jh-x:hover{color:var(--color-text-primary, #fcfcfc);
+  background:var(--color-background-primary-soft-hover, rgba(252,252,252,.078))}
+.jh-cur{display:none;margin:0 14px 10px;padding:7px 10px;border-radius:var(--radius-md, 10px);
+  background:var(--app-color-background-elevated-secondary, rgba(252,252,252,.032));
+  font-size:12px;color:var(--color-text-secondary-solid, rgba(252,252,252,.71));
+  justify-content:space-between;gap:8px}
+.jh-cur b{color:var(--color-text-primary, #fcfcfc);font-weight:600;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.jh-cols{display:flex;gap:8px;border-top:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));height:305px}
+.jh-effwrap{border-top:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156));padding:9px 12px 13px}
+.jh-efflabel{font-size:11.5px;color:var(--color-text-tertiary, rgba(252,252,252,.498));margin-bottom:7px}
+.jh-effs{display:flex;flex-wrap:wrap;gap:4px}
+.jh-eff{padding:3px 7px;font-size:11.5px;border-radius:var(--radius-sm, 6px);
+  background:var(--app-color-background-elevated-secondary, rgba(252,252,252,.032));
+  color:var(--color-text-secondary-solid, rgba(252,252,252,.71));
+  font-size:11.5px;cursor:pointer;border:1px solid transparent;line-height:1.55;user-select:none}
+.jh-eff:hover{background:var(--color-background-primary-soft-hover, rgba(252,252,252,.078));
+  color:var(--color-text-primary, #fcfcfc)}
+.jh-eff.jh-on{
+  background:color-mix(in srgb, var(--app-color-icon-accent, rgb(100,164,224)) 24%, transparent);
+  color:var(--color-text-primary, #fcfcfc);font-weight:600;
+  border-color:color-mix(in srgb, var(--app-color-icon-accent, rgb(100,164,224)) 55%, transparent)}
+/* 输入框里「模型名 强度」的强度部分：原生那套 9 层叠字太脆（React 每次 re-render 都会重画），
+   改成我们自己往 ModelPickerTriggerLabel 里塞一个 span，样式跟着原生一致的说明文字色。
+   颜色取原生 .498 的半透明白（与模型名的纯白区分开），不要再叠 opacity（会淡成灰雾）。
+   用户 m15737 的现场就是原生层被写坏后一片空白 / 挂着上一个模型的 Medium。 */
+.jh-efftxt{white-space:nowrap;flex:none;color:var(--color-text-tertiary, rgba(252,252,252,.498));
+  margin-left:5px;font-size:inherit;line-height:inherit}
+.jh-col{overflow-y:auto;padding:6px 0;scrollbar-width:thin}
+.jh-prov{white-space:nowrap;width:var(--jh-lw,132px);flex:none;
+  border-right:1px solid var(--color-border-primary-outline, rgba(252,252,252,.156))}
+.jh-mods{flex:none;min-width:0;width:var(--jh-lw,132px)}
+.jh-col::-webkit-scrollbar{width:7px}
+.jh-col::-webkit-scrollbar-thumb{
+  background:var(--color-token-scrollbar-slider-active-background, rgba(252,252,252,.156));border-radius:4px}
+.jh-item{display:flex;align-items:center;white-space:nowrap;padding:6px 12px;cursor:pointer;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:var(--color-text-secondary-solid, rgba(252,252,252,.71));
+  font-size:12.5px;line-height:1.35}
+/* 模型列文字整体左移：左侧内边距从 12 收到 4，贴近中间分隔线，可显示宽度多出 8px */
+.jh-mods .jh-item{padding-left:4px}
+.jh-item:hover{background:var(--color-background-primary-soft-hover, rgba(252,252,252,.078));
+  color:var(--color-text-primary, #fcfcfc)}
+.jh-item.jh-sel{
+  background:color-mix(in srgb, var(--app-color-icon-accent, rgb(100,164,224)) 20%, transparent);
+  color:var(--color-text-primary, #fcfcfc);font-weight:600}
+.jh-item.jh-cur-model{color:var(--app-color-icon-accent, var(--app-color-text-accent, #83c3ff))}
+.jh-item.jh-cur-model::after{content:" ✓";font-size:11px}
+.jh-item.jh-dim{color:var(--color-text-tertiary, rgba(252,252,252,.498))}
+/* 让输入框右下角的模型名按内容撑开，向左延伸而不是被省略号截断 */
+span[class*="ModelPickerTriggerModelText"]{max-width:none !important;overflow:visible !important;
+  text-overflow:clip !important;white-space:nowrap !important;display:inline-block !important}
+button[aria-haspopup="menu"]:has(span[class*="ModelPickerTriggerModelText"]){max-width:none !important;
+  overflow:visible !important}
+.jh-item.jh-dim:hover{color:var(--color-text-primary, #fcfcfc)}
+/* 上游明确报过「限流 / 凭据失效」的模型标黄 + 右侧小感叹号，悬停给原因。
+   用户 m24537「感觉我选什么模型都是随机的」—— 其中一半来自这些模型每轮都
+   失败却一声不吭。标出来，比背后偷偷换模型诚实。 */
+.jh-item.jh-bad{color:var(--app-color-icon-warning, #e0a33e)}
+.jh-item.jh-bad:hover{color:var(--app-color-icon-warning, #e0a33e)}
+.jh-badmark{margin-left:4px;flex:none;font-size:10px;line-height:1;padding:1px 3px;border-radius:3px;
+  background:color-mix(in srgb, var(--app-color-icon-warning, #e0a33e) 22%, transparent)}
+.jh-empty{padding:14px 12px;color:var(--color-text-tertiary, rgba(252,252,252,.498));font-size:12px}
+/* 底栏（账号数 + 「点模型即时切换」提示）已按用户 2026-11-13 m12651 整行删除：
+   这一行的信息在账号面板里都有，留着只是白占高度。 */
+.jh-item.jh-flash{animation:jh-flash .5s ease}
+@keyframes jh-flash{0%{background:color-mix(in srgb, var(--app-color-icon-accent, rgb(100,164,224)) 42%, transparent)}
+  100%{background:color-mix(in srgb, var(--app-color-icon-accent, rgb(100,164,224)) 20%, transparent)}}
+
+/* 原生上下文占比指示器：按用户 2026-11-13 m14241「原版的上下文占比去掉」隐藏，
+   换成下面这套自己的指标条 + 可点圆圈 */
+span[aria-label^="上下文用量"]{display:none !important}

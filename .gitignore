@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node
+node_modules/
+_vendor/
+
+# 运行时产物 —— 网关和面板会在运行时生成这些，不进仓库
+*.log
+jethub-selection.json
+jethub-thread.json
+jethub-badmodels.json
+jethub-models.json
+jethub-compact.json
+claim-result.json
+credits.json
+state.json
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
