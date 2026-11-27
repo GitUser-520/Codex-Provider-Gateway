@@ -23,6 +23,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 const DSH_HOME = (process.env.DSH_HOME || join(homedir(), '.dsh')).replace(/\\/g, '/');
+
 const CANDIDATES = [
   join(DSH_HOME, '.credentials.yaml'),
   join(DSH_HOME, 'dsh-config-manager', 'vault', '.credentials.yaml'),

@@ -22,7 +22,6 @@ split_proxy.py —— 按域名分流的本地 HTTP/HTTPS 代理。
         --proxy-server="http://127.0.0.1:1082"
 
 只依赖 Python 标准库。--auto 模式额外读取 FANVPN_SCRIPT_DIR 下的 fanvpn_proxy.py
-  （默认取同级的 ../FanVPN，可用环境变量 FANVPN_SCRIPT_DIR 覆盖）。
 """
 import argparse
 import os

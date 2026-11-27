@@ -18,8 +18,8 @@
  *   - 账号按身份键（user_id / uid / userid）去重：同一个人重新登录 → 复用旧 id 与 ref
  */
 import fs from 'node:fs';
-import path from 'node:path';
 import { homedir } from 'node:os';
+import path from 'node:path';
 // 库路径来自 hub_lib.mjs：优先用本目录 _vendor 自带的快照，不存在才退回 DSH。
 import { LIB } from './hub_lib.mjs';
 
@@ -366,7 +366,18 @@ function finishRef(s) {
  * 插入点 = 闭合 `  }` 之前；同时给前一项补逗号（YAML flow mapping 未尾项无逗号）。
  */
 function writeCredentialRef(refName, json, overwrite) {
-  const raw = fs.readFileSync(CRED_YAML, 'utf8');
+  // 凭据库 / refs 段缺失时自建骨架 —— DSH 没装过的机器上不应该连第一个账号都加不进来。
+  let raw = '';
+  try { raw = fs.readFileSync(CRED_YAML, 'utf8'); } catch { raw = ''; }
+  if (!raw.trim()) {
+    raw = 'version: 1\nrecords: {}\nrefs:\n  {\n  }\n';
+    fs.mkdirSync(path.dirname(CRED_YAML), { recursive: true });
+    fs.writeFileSync(CRED_YAML, raw, 'utf8');
+  } else if (!/^refs:\s*$/.test(raw.replace(/\r\n/g, '\n'))) {
+    const tail = raw.endsWith('\n') ? '' : (raw.includes('\r\n') ? '\r\n' : '\n');
+    raw = raw + tail + 'refs:\n  {\n  }\n';
+    fs.writeFileSync(CRED_YAML, raw, 'utf8');
+  }
   const eol = raw.includes('\r\n') ? '\r\n' : '\n';
   const lines = raw.split(/\r?\n/);
 

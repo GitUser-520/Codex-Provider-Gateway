@@ -199,10 +199,10 @@ def _strip_unknown_items(payload):
 #      就会出现「网关以为改好了、Codex 根本没读到」这种最难查的错。
 # 测试时把 DSH_HOME 指向真实目录、CODEX_HOME 指向临时目录，就不会动到用户的 config.toml。
 _DSH_HOME = os.environ.get("DSH_HOME") or os.path.join(
-    os.environ.get("USERPROFILE") or os.path.expanduser("~"), ".dsh"
+    os.path.expanduser("~"), ".dsh"
 )
 _CODEX_HOME = os.environ.get("CODEX_HOME") or os.path.join(
-    os.environ.get("USERPROFILE") or os.path.expanduser("~"), ".codex"
+    os.environ.get("USERPROFILE", os.path.expanduser("~")), ".codex"
 )
 
 KEY_PATH = os.path.join(_DSH_HOME, "openai-gateway", "api-key")
@@ -316,6 +316,7 @@ def sync_codex_config(full, effort=None, cw=0):
                 changed = True
         if not changed:
             return False
+        os.makedirs(CODEX_DIR, exist_ok=True)
         with open(CODEX_CONFIG, "w", encoding="utf-8", newline="") as f:
             f.write("\n".join(lines) + "\n")
         return True
@@ -345,7 +346,7 @@ _catalog_at = {"t": 0.0}
 # 网关对 input 仍然一个字节都不动（m19676/m19677「只用原版的压缩工具」「不加开关」），
 # 压缩动作完全由 Codex 自己执行 —— 我们只告诉它「到哪个 token 数该动手」。
 # 不写这个键时 Codex 用自己的默认水位（远高于 60%），所以必须显式写。
-COMPACT_RATIO = 0.60
+COMPACT_RATIO = 0.85
 
 # 客户端新建会话时默认挑的「抽象路由别名」。上游只给 300000，但网关每轮都会把
 # model 改写成当前选择（`_rewrite_payload`），真正发往上游的从来不是它们。
@@ -470,7 +471,7 @@ def regen_model_catalog(force=False):
             # 内置条目一律 95（272000→258400，就是用户看到的「共 258k」），
             # 但用户 2026-11-13 m13801 要「1M 上下文的全部都用 1M」，所以写 100。
             clone["effective_context_window_percent"] = 100
-            # 自动压缩点 = 窗口 × COMPACT_RATIO（用户 m20062 定 60%）。
+            # 自动压缩点 = 窗口 × COMPACT_RATIO（用户 m20062 定 60%；2026-11-24 用户要求推到 85%，让 bili 的 45%/75% 先接手，Codex 这套只做兜底）。
             # Codex 的触发条件就是「当前 token 数 > auto_compact_token_limit」，
             # 不写这个键它会用自己的默认水位。压缩动作仍由 Codex 原生执行，
             # 网关只声明水位、一个字节的 input 都不改（m19676/m19677）。
@@ -515,6 +516,7 @@ def regen_model_catalog(force=False):
 
         tmp = CODEX_CATALOG + ".tmp"
         try:
+            os.makedirs(CODEX_DIR, exist_ok=True)
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump({"models": models}, f, ensure_ascii=False)
             os.replace(tmp, CODEX_CATALOG)
@@ -543,6 +545,7 @@ def ensure_catalog_config():
             if ln.strip().startswith("model_reasoning_effort") or ln.strip().startswith("model "):
                 idx = i + 1
         lines.insert(idx, want)
+        os.makedirs(CODEX_DIR, exist_ok=True)
         with open(CODEX_CONFIG, "w", encoding="utf-8", newline="") as f:
             f.write("\n".join(lines) + "\n")
         log("已在 config.toml 写入 model_catalog_json")
@@ -836,9 +839,26 @@ def log(msg):
 
 
 def read_key():
+    """读网关鉴权 key；文件不存在就现场生成一份（普通人首启不该被 401 拦住）。"""
     try:
         with open(KEY_PATH, encoding="utf-8") as f:
-            return f.read().strip()
+            k = f.read().strip()
+        if k:
+            return k
+    except Exception:
+        pass
+    try:
+        import secrets
+        d = os.path.dirname(KEY_PATH)
+        if d and not os.path.isdir(d):
+            os.makedirs(d, exist_ok=True)
+        k = secrets.token_hex(24)
+        tmp = KEY_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(k)
+        os.replace(tmp, KEY_PATH)
+        log("已生成网关鉴权 key: %s" % KEY_PATH)
+        return k
     except Exception:
         return ""
 
@@ -1410,6 +1430,10 @@ def build_daily():
     try:
         with open(LEDGER_PATH, encoding="utf-8") as f:
             raw = json.load(f)
+    except FileNotFoundError:
+        # 全新机器还没有账本：不是错误，只是还没有任何用量（不补 0 假数据）
+        return {"ok": True, "days": [], "path": LEDGER_PATH,
+                "generated": int(time.time() * 1000), "empty": True}
     except Exception as e:
         return {"ok": False, "error": "读不到账本：%r" % (e,), "days": [], "path": LEDGER_PATH}
     days = raw.get("days") if isinstance(raw, dict) else None
@@ -1530,7 +1554,7 @@ _rollout_cache = {"path": None, "mtime": 0, "size": 0, "info": None}
 THREAD_PATH = os.path.join(HERE, "jethub-thread.json")
 # dsh-providers-hub 的日用量账本（跨会话、按 UTC+8 日聚合、保留 90 天）。
 # 面板的「用量」页要画近 14 天柱状图与两个环形图，数据只在这里有。
-LEDGER_PATH = os.path.join(os.path.expanduser("~"), ".dsh", "jet-hub", "token-ledger.json")
+LEDGER_PATH = os.path.join(_DSH_HOME, "jet-hub", "token-ledger.json")
 # ★ 草稿会话标记。Codex 新建对话时侧栏给的是 `local:client-new-thread:<uuid4>`，
 # 那个 uuid 是客户端自己造的、只活在内存里（用户 m20348 的「数据没」就是它）：
 # 磁盘上永远不会有同名 rollout，服务端真名（如 01a1dab7-…）也不在 DOM 里出现。
@@ -1631,18 +1655,29 @@ def current_thread():
 
 
 def _scan_rollouts(limit_days=3):
-    """列出最近的 rollout 文件 [(path, mtime, size)]，按 mtime 从新到旧。"""
+    """列出最近的 rollout 文件 [(path, mtime, size)]，按 mtime 从新到旧。
+
+    ★ 2026-11-27 用户 m36717「为啥仪表盘没了」的真因就在这里。
+      旧实现按**目录名**（= 会话创建日期）只取最近 3 个日目录：
+          sorted(os.listdir(mpath), reverse=True)[:limit_days]
+      但长会话的 rollout 文件永远留在它**创建当天**的目录里，mtime 却天天更新。
+      当前会话 `01a1ed9b…` 的文件在 `2026/11/18/`（11-27 18:41 还在写），
+      而「最近 3 天」= 24/21/20 ⇒ 直接被排除 ⇒ _latest_rollout() 认不到会话
+      ⇒ read_session_usage() 返回 None ⇒ 面板整块 jh-off 显示「Σ — — tok/s」。
+      改成：扫全部日目录，按**文件 mtime** 过滤，与目录名无关。
+    """
     out = []
+    cutoff = time.time() - limit_days * 86400
     try:
         ydirs = sorted([d for d in os.listdir(CODEX_SESSIONS)
                         if d.isdigit()], reverse=True)[:2]
         for y in ydirs:
             ypath = os.path.join(CODEX_SESSIONS, y)
-            for m in sorted(os.listdir(ypath), reverse=True)[:2]:
+            for m in os.listdir(ypath):
                 mpath = os.path.join(ypath, m)
                 if not os.path.isdir(mpath):
                     continue
-                for d in sorted(os.listdir(mpath), reverse=True)[:limit_days]:
+                for d in os.listdir(mpath):
                     dpath = os.path.join(mpath, d)
                     if not os.path.isdir(dpath):
                         continue
@@ -1653,6 +1688,8 @@ def _scan_rollouts(limit_days=3):
                         try:
                             st = os.stat(p)
                         except Exception:
+                            continue
+                        if st.st_mtime < cutoff:
                             continue
                         out.append((p, st.st_mtime, st.st_size))
     except Exception:

@@ -40,6 +40,7 @@ import * as hub from './_vendor/node_modules/dsh-providers-hub/lib/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 // 用脚本自身位置而不是 process.cwd()：双击启动、计划任务、别的目录 `node 绝对路径` 都要能跑。
@@ -72,9 +73,19 @@ process.env.DSH_OPENAI_GATEWAY_PORT = String(PORT);
 
 // ── 前置检查 ─────────────────────────────────────────────────────────────
 const CRED_PATH = path.join(DSH_HOME, '.credentials.yaml');
+// 首次运行：DSH 从未在这台机器装过时，凭据库根本不存在。
+// 这里现场建一个空骨架（version / records / refs），让本地凭据服务能正常装载，
+// 之后在 Codex 里点「+ 新建账号」就会往 refs 里写真实凭据。
+// 早期版本是直接 exit(2)，普通人第一步就卡死，必须自己建。
 if (!fs.existsSync(CRED_PATH)) {
-  console.error(`[fatal] 找不到凭据库：${CRED_PATH}`);
-  process.exit(2);
+  try {
+    fs.mkdirSync(DSH_HOME, { recursive: true });
+    fs.writeFileSync(CRED_PATH, 'version: 1\nrecords: {}\nrefs:\n  {\n  }\n', 'utf8');
+    log(`已创建空凭据库骨架：${CRED_PATH}`);
+  } catch (e) {
+    console.error(`[fatal] 无法创建凭据库：${CRED_PATH}\n        ${String(e.message)}`);
+    process.exit(2);
+  }
 }
 const VENDOR = path.join(HERE, '_vendor', 'node_modules');
 if (!fs.existsSync(VENDOR)) {
@@ -146,6 +157,19 @@ if (per.length) log(`分布：${per.join(' ')}`);
 
 // 端口归属校验：真在听的是不是自己。
 const keyFile = path.join(DSH_HOME, 'openai-gateway', 'api-key');
+// key 不存在就现场生成 —— 否则下面的读文件会抛错，自检必然失败、进程 exit(3)，
+// 普通人第一次启动会看到「没有可用的网关」这种完全误导的报错。
+try {
+  if (!fs.existsSync(keyFile) || !fs.readFileSync(keyFile, 'utf8').trim()) {
+    fs.mkdirSync(path.dirname(keyFile), { recursive: true });
+    const k = crypto.randomBytes(24).toString('hex');
+    fs.writeFileSync(keyFile, k, 'utf8');
+    log(`已生成网关鉴权 key: ${keyFile}`);
+  }
+} catch (e) {
+  console.error(`[fatal] 无法创建网关鉴权 key：${keyFile}\n        ${String(e.message)}`);
+  process.exit(2);
+}
 let selfOk = false;
 try {
   const key = fs.readFileSync(keyFile, 'utf8').trim();
